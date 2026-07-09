@@ -1,0 +1,172 @@
+---
+import { ViewTransitions } from 'astro:transitions';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  (href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalBusiness',
+  name: 'ALBA Medicina Estética',
+  description: 'Clínica de medicina estética en Madrid. Tratamientos faciales y corporales con criterio médico.',
+  telephone: '+34 910 555 000',
+  email: 'hola@clinica-alba.es',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Calle de la Luz 8',
+    addressLocality: 'Madrid',
+    postalCode: '28001',
+    addressCountry: 'ES',
+  },
+  openingHours: 'Mo-Sa 10:00-20:00',
+  image: '/img/clinica.jpg',
+  priceRange: '€€€',
+};
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/img/clinica.jpg" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text x='4' y='24' font-family='Georgia' font-size='22' fill='%232f5244'>A</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <ViewTransitions />
+</head>
+<body>
+
+<nav id="nav" aria-label="Principal" transition:persist>
+  <a class="brand" href="/">ALBA<em>·</em></a>
+  <ul class="nav-links">
+    <li class="hide-mobile"><a href="/" aria-current={isCurrent('/')}>Inicio</a></li>
+    <li><a href="/tratamientos" aria-current={isCurrent('/tratamientos')}>Tratamientos</a></li>
+    <li><a class="btn" href="/reservar">Pedir cita</a></li>
+  </ul>
+</nav>
+
+<slot />
+
+<footer>
+  <div class="foot-word" aria-hidden="true">ALBA·</div>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="brand">ALBA<em>·</em></div>
+      <p style="color:var(--muted);font-size:14px;margin-top:14px;max-width:30ch">
+        Medicina estética con criterio. Calle de la Luz 8, Madrid.
+      </p>
+    </div>
+    <div>
+      <h5>Explorar</h5>
+      <ul>
+        <li><a href="/">Inicio</a></li>
+        <li><a href="/tratamientos">Tratamientos</a></li>
+        <li><a href="/reservar">Pedir cita</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Contacto</h5>
+      <ul>
+        <li><a href="tel:+34910555000">+34 910 555 000</a></li>
+        <li><a href="mailto:hola@clinica-alba.es">hola@clinica-alba.es</a></li>
+        <li>Calle de la Luz 8</li>
+      </ul>
+    </div>
+    <div>
+      <h5>Horario</h5>
+      <ul>
+        <li>Lun – Vie · 10:00 – 20:00</li>
+        <li>Sábado · 10:00 – 14:00</li>
+        <li>Domingo cerrado</li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap foot-copy">
+    <span>© 2026 ALBA Medicina Estética. Demo de diseño.</span>
+    <span>Nº Registro Sanitario CS-0000-D (ficticio)</span>
+  </div>
+</footer>
+
+<script>
+  import Lenis from 'lenis';
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let lenis: Lenis | null = null;
+
+  function initMotion() {
+    // Navbar sólida al scrollear
+    const nav = document.getElementById('nav');
+    const onScroll = () => nav && nav.classList.toggle('scrolled', window.scrollY > 60);
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    if (reduced) return;
+
+    if (!lenis) {
+      lenis = new Lenis({ lerp: 0.12 });
+      const raf = (t: number) => { lenis && lenis.raf(t); requestAnimationFrame(raf); };
+      requestAnimationFrame(raf);
+      lenis.on('scroll', ScrollTrigger.update);
+    }
+
+    // Revelados: los elementos son visibles por defecto; gsap.from anima la entrada
+    document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+      gsap.from(el, {
+        opacity: 0, y: 42, duration: 1, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 84%' },
+      });
+    });
+    document.querySelectorAll<HTMLElement>('[data-reveal-group]').forEach((grp) => {
+      gsap.from(grp.children, {
+        opacity: 0, y: 36, duration: .9, stagger: 0.1, ease: 'power3.out',
+        scrollTrigger: { trigger: grp, start: 'top 82%' },
+      });
+    });
+    // Imágenes con leve parallax interno
+    document.querySelectorAll<HTMLElement>('[data-parallax] img').forEach((img) => {
+      gsap.fromTo(img, { yPercent: -6 }, {
+        yPercent: 6, ease: 'none',
+        scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: 1 },
+      });
+    });
+    // Las figuras llegan reveladas por cortina + la escala se asienta (1.12 → 1)
+    document.querySelectorAll<HTMLElement>('figure[data-parallax]').forEach((fig) => {
+      gsap.from(fig, {
+        clipPath: 'inset(0 0 100% 0)', duration: 1.2, ease: 'power4.out',
+        scrollTrigger: { trigger: fig, start: 'top 88%' },
+      });
+      const img = fig.querySelector('img');
+      if (img) gsap.from(img, {
+        scale: 1.14, duration: 1.6, ease: 'power3.out',
+        scrollTrigger: { trigger: fig, start: 'top 88%' },
+      });
+    });
+  }
+
+  // View Transitions: re-inicializar en cada navegación
+  document.addEventListener('astro:page-load', () => {
+    ScrollTrigger.getAll().forEach((st) => st.kill());
+    initMotion();
+  });
+</script>
+
+</body>
+</html>

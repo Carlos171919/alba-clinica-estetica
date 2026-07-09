@@ -1,0 +1,315 @@
+---
+import Base from '../layouts/Base.astro';
+import { tratamientos } from '../data/tratamientos';
+---
+<Base
+  title="Pedir cita · ALBA Medicina Estética"
+  description="Reserva tu cita en ALBA en tres pasos: elige tratamiento, fecha y hora. También puedes llamarnos al +34 910 555 000."
+>
+
+<header class="page-head">
+  <div class="wrap" style="text-align:center">
+    <p class="page-eyebrow">Reserva online</p>
+    <h1>Tu cita en tres pasos</h1>
+  </div>
+</header>
+
+<section class="section" style="padding-top:clamp(20px,4vh,50px)">
+  <div class="wrap">
+    <div id="booking">
+      <span id="bkLive" class="sr-only" aria-live="polite"></span>
+
+      <!-- Progreso -->
+      <ol class="bk-progress" role="group" aria-label="Progreso de la reserva">
+        <li class="on" data-dot="1"><span>Tratamiento</span></li>
+        <li data-dot="2"><span>Fecha y hora</span></li>
+        <li data-dot="3"><span>Tus datos</span></li>
+      </ol>
+
+      <!-- PASO 1: tratamiento -->
+      <div class="bk-step active" data-step="1">
+        <h2>¿Qué te hacemos?</h2>
+        <div class="bk-trats">
+          {tratamientos.map((t) => (
+            <button class="bk-trat" data-slug={t.slug} data-nombre={t.nombre} type="button">
+              <img src={t.img} alt="" loading="lazy" />
+              <span class="bk-trat-info">
+                <b>{t.nombre}</b>
+                <small>{t.duracion} · {t.precio}</small>
+              </span>
+              <span class="bk-check" aria-hidden="true">✓</span>
+            </button>
+          ))}
+          <button class="bk-trat" data-slug="valoracion" data-nombre="Consulta de valoración" type="button">
+            <span class="bk-val" aria-hidden="true">?</span>
+            <span class="bk-trat-info">
+              <b>Consulta de valoración</b>
+              <small>40 min · gratuita este mes</small>
+            </span>
+            <span class="bk-check" aria-hidden="true">✓</span>
+          </button>
+        </div>
+        <div class="bk-nav">
+          <span></span>
+          <button class="btn" id="next1" disabled type="button">Siguiente</button>
+        </div>
+      </div>
+
+      <!-- PASO 2: fecha y hora -->
+      <div class="bk-step" data-step="2">
+        <h2>¿Cuándo te viene bien?</h2>
+        <div class="bk-fecha-grid">
+          <div class="field">
+            <label for="bkDate">Fecha</label>
+            <input type="date" id="bkDate" />
+            <p class="bk-nota" id="bkDateNota">Abrimos de lunes a sábado.</p>
+          </div>
+          <div>
+            <p class="field-label">Hora</p>
+            <div class="bk-slots" id="bkSlots" aria-label="Horas disponibles"></div>
+          </div>
+        </div>
+        <div class="bk-nav">
+          <button class="btn ghost" id="back2" type="button">Atrás</button>
+          <button class="btn" id="next2" disabled type="button">Siguiente</button>
+        </div>
+      </div>
+
+      <!-- PASO 3: datos -->
+      <div class="bk-step" data-step="3">
+        <h2>Últimos detalles</h2>
+        <div class="bk-form">
+          <div class="field full"><label for="bkNombre">Nombre completo *</label><input id="bkNombre" type="text" autocomplete="name" placeholder="Lucía Fernández Ruiz" /></div>
+          <div class="field"><label for="bkTel">Teléfono *</label><input id="bkTel" type="tel" autocomplete="tel" placeholder="+34 600 000 000" /></div>
+          <div class="field"><label for="bkEmail">Email *</label><input id="bkEmail" type="email" autocomplete="email" placeholder="lucia@correo.com" /></div>
+          <div class="field full"><label for="bkNotas">¿Algo que debamos saber? (opcional)</label><input id="bkNotas" type="text" maxlength="200" placeholder="Alergias, embarazo, medicación…" /></div>
+        </div>
+        <div class="bk-resumen" id="bkResumen"></div>
+        <p id="bkError" role="alert"></p>
+        <div class="bk-nav">
+          <button class="btn ghost" id="back3" type="button">Atrás</button>
+          <button class="btn" id="confirm" type="button">Confirmar cita</button>
+        </div>
+      </div>
+
+      <!-- ÉXITO -->
+      <div class="bk-exito" id="bkExito">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" />
+          <path d="M30 52 l14 14 l26 -30" />
+        </svg>
+        <h2>Cita confirmada</h2>
+        <p class="lead" id="bkExitoMsg" style="margin:14px auto 24px;max-width:46ch"></p>
+        <p class="bk-num" id="bkNum"></p>
+      </div>
+    </div>
+
+    <p class="bk-alt">¿Prefieres hablar? Llámanos al <a href="tel:+34910555000">+34 910 555 000</a>.</p>
+  </div>
+</section>
+
+</Base>
+
+<style>
+  .page-head{padding:clamp(130px,20vh,190px) 0 0}
+  .page-eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--honey);font-weight:600;margin-bottom:18px}
+  h1{font-size:clamp(38px,5vw,68px)}
+
+  #booking{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:6px;padding:clamp(26px,4.5vw,52px)}
+  .bk-progress{display:flex;justify-content:space-between;list-style:none;margin-bottom:40px;counter-reset:paso}
+  .bk-progress li{
+    font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+    display:flex;align-items:center;gap:8px;counter-increment:paso;transition:color .3s;
+  }
+  .bk-progress li::before{
+    content:counter(paso);width:24px;height:24px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--line);font-size:11px;transition:all .3s;
+  }
+  .bk-progress li.on{color:var(--sage)}
+  .bk-progress li.on::before{background:var(--sage);border-color:var(--sage);color:#fff}
+  @media(max-width:560px){.bk-progress li span{display:none}}
+
+  .bk-step{display:none}
+  .bk-step.active{display:block}
+  .bk-step h2{font-size:clamp(24px,3vw,32px);margin-bottom:26px}
+
+  .bk-trats{display:flex;flex-direction:column;gap:10px}
+  .bk-trat{
+    display:flex;align-items:center;gap:16px;text-align:left;
+    padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;
+    transition:border-color .3s,background .3s;position:relative;
+  }
+  .bk-trat:hover{border-color:var(--sage);background:#fff}
+  .bk-trat.selected{border-color:var(--sage);background:#fff;box-shadow:0 0 0 3px rgba(47,82,68,.1)}
+  .bk-trat img,.bk-val{width:64px;height:64px;border-radius:4px;object-fit:cover;flex-shrink:0}
+  .bk-val{display:inline-flex;align-items:center;justify-content:center;background:var(--surface);color:var(--sage);font-family:var(--serif);font-size:28px}
+  .bk-trat b{font-family:var(--serif);font-weight:400;font-size:19px;display:block}
+  .bk-trat small{color:var(--muted);font-size:13px}
+  .bk-check{
+    margin-left:auto;margin-right:10px;width:26px;height:26px;border-radius:50%;
+    background:var(--sage);color:#fff;display:inline-flex;align-items:center;justify-content:center;
+    font-size:13px;transform:scale(0);transition:transform .35s var(--ease);
+  }
+  .bk-trat.selected .bk-check{transform:scale(1)}
+
+  .bk-fecha-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:28px}
+  @media(max-width:640px){.bk-fecha-grid{grid-template-columns:1fr}}
+  .field-label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:600}
+  .bk-nota{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .bk-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+  .bk-slots button{
+    padding:11px 4px;border:1px solid var(--line);border-radius:4px;background:var(--bg);
+    font-size:13.5px;transition:all .25s;
+  }
+  .bk-slots button:hover{border-color:var(--sage)}
+  .bk-slots button.selected{background:var(--sage);color:#fff;border-color:var(--sage)}
+  .bk-slots button:disabled{opacity:.4;text-decoration:line-through;pointer-events:none}
+  .bk-slots .vacio{grid-column:1/-1;color:var(--muted);font-size:14px}
+
+  .bk-form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .bk-form .full{grid-column:1/-1}
+  @media(max-width:600px){.bk-form{grid-template-columns:1fr}}
+
+  .bk-resumen{
+    margin-top:24px;padding:18px 22px;background:var(--surface);
+    border-radius:4px;font-size:14.5px;color:var(--ink);
+  }
+  .bk-resumen b{color:var(--sage)}
+  #bkError{color:#a33512;font-size:13.5px;min-height:1.4em;margin-top:12px}
+  .bk-nav{display:flex;justify-content:space-between;gap:14px;margin-top:32px}
+
+  .bk-exito{display:none;text-align:center;padding:20px 0}
+  .bk-exito.show{display:block}
+  .bk-exito svg{width:88px;height:88px;margin:0 auto 20px}
+  .bk-exito circle{fill:none;stroke:var(--sage);stroke-width:2.5;stroke-dasharray:290;stroke-dashoffset:290;animation:draw 1s var(--ease) forwards}
+  .bk-exito path{fill:none;stroke:var(--sage);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s .7s var(--ease) forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .bk-num{font-family:var(--serif);font-size:22px;letter-spacing:.2em;color:var(--sage);border:1px dashed var(--line);display:inline-block;padding:10px 26px;border-radius:4px}
+
+  .bk-alt{text-align:center;margin-top:26px;font-size:14px;color:var(--muted)}
+  .bk-alt a{color:var(--sage);font-weight:500;border-bottom:1px solid var(--line)}
+</style>
+
+<script>
+  function initBooking() {
+    const root = document.getElementById('booking');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+
+    const $ = (id: string) => document.getElementById(id)!;
+    const cita: Record<string, any> = { tratamiento: null, slug: null, fecha: null, hora: null };
+
+    const go = (n: number) => {
+      root.querySelectorAll<HTMLElement>('.bk-step').forEach((s) =>
+        s.classList.toggle('active', s.dataset.step === String(n)));
+      root.querySelectorAll<HTMLElement>('.bk-progress li').forEach((d) =>
+        d.classList.toggle('on', +(d.dataset.dot || 0) <= n));
+      const h = root.querySelector<HTMLElement>(`[data-step="${n}"] h2`);
+      $('bkLive').textContent = `Paso ${n} de 3: ${h ? h.textContent : ''}`;
+      if (n === 3) renderResumen();
+    };
+
+    /* Paso 1: tratamiento (preselección vía ?t=slug — llega del quiz o de la carta) */
+    const trats = root.querySelectorAll<HTMLButtonElement>('.bk-trat');
+    function elegir(btn: HTMLButtonElement) {
+      trats.forEach((b) => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      cita.slug = btn.dataset.slug;
+      cita.tratamiento = btn.dataset.nombre;
+      ($('next1') as HTMLButtonElement).disabled = false;
+    }
+    trats.forEach((b) => b.addEventListener('click', () => elegir(b)));
+    const pre = new URLSearchParams(location.search).get('t');
+    if (pre) {
+      const btn = root.querySelector<HTMLButtonElement>(`.bk-trat[data-slug="${pre}"]`);
+      if (btn) elegir(btn);
+    }
+
+    /* Paso 2: fecha + horas (disponibilidad simulada determinista; en producción, API) */
+    const dateInput = $('bkDate') as HTMLInputElement;
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    dateInput.min = hoy.toISOString().slice(0, 10);
+
+    const ocupado = (f: string, h: string) => {
+      let x = 0; for (const c of f + h) x = (x * 31 + c.charCodeAt(0)) >>> 0;
+      return x % 10 < 3;
+    };
+    function renderSlots() {
+      const cont = $('bkSlots');
+      cont.innerHTML = '';
+      if (!cita.fecha) { cont.innerHTML = '<p class="vacio">Elige primero una fecha.</p>'; return; }
+      const horas: string[] = [];
+      for (let h = 10; h < 20; h++) { horas.push(`${h}:00`); if (h !== 19) horas.push(`${h}:30`); }
+      const esSabado = new Date(cita.fecha + 'T12:00:00').getDay() === 6;
+      const lista = esSabado ? horas.filter((x) => +x.split(':')[0] < 14) : horas;
+      lista.forEach((h) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = h;
+        if (ocupado(cita.fecha, h)) b.disabled = true;
+        else b.addEventListener('click', () => {
+          cont.querySelectorAll('.selected').forEach((x) => x.classList.remove('selected'));
+          b.classList.add('selected');
+          cita.hora = h;
+          ($('next2') as HTMLButtonElement).disabled = false;
+        });
+        cont.appendChild(b);
+      });
+    }
+    dateInput.addEventListener('change', () => {
+      if (!dateInput.value) return;
+      const d = new Date(dateInput.value + 'T12:00:00');
+      if (d.getDay() === 0) {
+        $('bkDateNota').textContent = 'Los domingos descansamos. Elige otro día, por favor.';
+        ($('bkDateNota') as HTMLElement).style.color = '#a33512';
+        dateInput.value = ''; cita.fecha = null; cita.hora = null;
+        ($('next2') as HTMLButtonElement).disabled = true;
+        renderSlots(); return;
+      }
+      $('bkDateNota').textContent = 'Abrimos de lunes a sábado.';
+      ($('bkDateNota') as HTMLElement).style.color = '';
+      cita.fecha = dateInput.value; cita.hora = null;
+      ($('next2') as HTMLButtonElement).disabled = true;
+      renderSlots();
+    });
+    renderSlots();
+
+    /* Paso 3: resumen + validación */
+    function renderResumen() {
+      const f = new Date(cita.fecha + 'T12:00:00')
+        .toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+      $('bkResumen').innerHTML =
+        `<b>${cita.tratamiento}</b> · ${f} a las ${cita.hora} h`;
+    }
+    const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    const telOk = (v: string) => /^[+]?[\d][\d\s\-().]{6,}$/.test(v.trim());
+
+    $('confirm').addEventListener('click', () => {
+      const err = $('bkError');
+      const nombre = ($('bkNombre') as HTMLInputElement).value.trim();
+      const tel = ($('bkTel') as HTMLInputElement).value.trim();
+      const email = ($('bkEmail') as HTMLInputElement).value.trim();
+      if (nombre.length < 3) { err.textContent = 'Escribe tu nombre completo, por favor.'; $('bkNombre').focus(); return; }
+      if (!telOk(tel)) { err.textContent = 'Ese teléfono no parece válido.'; $('bkTel').focus(); return; }
+      if (!emailOk(email)) { err.textContent = 'Revisa el email: lo usamos para confirmarte.'; $('bkEmail').focus(); return; }
+      err.textContent = '';
+
+      /* Aquí se conectaría la API real de agenda (POST /api/citas) */
+      const num = 'ALBA-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+      root.querySelectorAll<HTMLElement>('.bk-step').forEach((s) => s.classList.remove('active'));
+      (root.querySelector('.bk-progress') as HTMLElement).style.display = 'none';
+      $('bkExitoMsg').textContent =
+        `${nombre.split(' ')[0]}, te esperamos. Te hemos enviado la confirmación a ${email}.`;
+      $('bkNum').textContent = num;
+      $('bkExito').classList.add('show');
+      $('bkLive').textContent = 'Cita confirmada. Número ' + num;
+    });
+
+    /* Navegación */
+    $('next1').addEventListener('click', () => go(2));
+    $('back2').addEventListener('click', () => go(1));
+    $('next2').addEventListener('click', () => go(3));
+    $('back3').addEventListener('click', () => go(2));
+  }
+  document.addEventListener('astro:page-load', initBooking);
+</script>
